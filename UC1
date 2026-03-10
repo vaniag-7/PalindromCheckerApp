@@ -1,84 +1,77 @@
-import java.util.Stack;
-import java.util.Deque;
-import java.util.ArrayDeque;
+public class UseCase13PalindromeCheckerApp {
 
-// Strategy Interface
-interface PalindromeStrategy {
-    boolean checkPalindrome(String word);
-}
+    // Method 1: Reverse String Method
+    public static boolean reverseMethod(String word) {
+        String reversed = "";
 
-// Stack-based strategy
-class StackStrategy implements PalindromeStrategy {
-
-    public boolean checkPalindrome(String word) {
-        Stack<Character> stack = new Stack<>();
-
-        for (char c : word.toCharArray()) {
-            stack.push(c);
+        for (int i = word.length() - 1; i >= 0; i--) {
+            reversed += word.charAt(i);
         }
 
-        for (int i = 0; i < word.length(); i++) {
-            if (word.charAt(i) != stack.pop()) {
+        return word.equals(reversed);
+    }
+
+    // Method 2: Two Pointer Method
+    public static boolean twoPointerMethod(String word) {
+        int start = 0;
+        int end = word.length() - 1;
+
+        while (start < end) {
+            if (word.charAt(start) != word.charAt(end)) {
                 return false;
             }
+            start++;
+            end--;
         }
 
         return true;
     }
-}
 
-// Deque-based strategy
-class DequeStrategy implements PalindromeStrategy {
+    // Method 3: Recursive Method
+    public static boolean recursiveMethod(String word, int start, int end) {
 
-    public boolean checkPalindrome(String word) {
-        Deque<Character> deque = new ArrayDeque<>();
-
-        for (char c : word.toCharArray()) {
-            deque.addLast(c);
+        if (start >= end) {
+            return true;
         }
 
-        while (deque.size() > 1) {
-            if (deque.removeFirst() != deque.removeLast()) {
-                return false;
-            }
+        if (word.charAt(start) != word.charAt(end)) {
+            return false;
         }
 
-        return true;
+        return recursiveMethod(word, start + 1, end - 1);
     }
-}
-
-// Context class
-class PalindromeChecker {
-
-    private PalindromeStrategy strategy;
-
-    public PalindromeChecker(PalindromeStrategy strategy) {
-        this.strategy = strategy;
-    }
-
-    public boolean execute(String word) {
-        return strategy.checkPalindrome(word);
-    }
-}
-
-// Main application
-public class UseCase12PalindromeCheckerApp {
 
     public static void main(String[] args) {
 
         String word = "racecar";
 
-        // Inject strategy (StackStrategy or DequeStrategy)
-        PalindromeStrategy strategy = new StackStrategy();
+        // Reverse Method
+        long start1 = System.nanoTime();
+        boolean result1 = reverseMethod(word);
+        long end1 = System.nanoTime();
 
-        PalindromeChecker checker = new PalindromeChecker(strategy);
+        // Two Pointer Method
+        long start2 = System.nanoTime();
+        boolean result2 = twoPointerMethod(word);
+        long end2 = System.nanoTime();
 
-        boolean result = checker.execute(word);
+        // Recursive Method
+        long start3 = System.nanoTime();
+        boolean result3 = recursiveMethod(word, 0, word.length() - 1);
+        long end3 = System.nanoTime();
 
-        if (result) {
-            System.out.println("The string \"" + word + "\" is a Palindrome.");
-        } else {
-            System.out.println("The string \"" + word + "\" is NOT a Palindrome.");
-        }
+        // Display results
+        System.out.println("Reverse Method Result: " + result1);
+        System.out.println("Execution Time: " + (end1 - start1) + " ns");
+
+        System.out.println();
+
+        System.out.println("Two Pointer Method Result: " + result2);
+        System.out.println("Execution Time: " + (end2 - start2) + " ns");
+
+        System.out.println();
+
+        System.out.println("Recursive Method Result: " + result3);
+        System.out.println("Execution Time: " + (end3 - start3) + " ns");
     }
 }
